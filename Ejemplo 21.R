@@ -105,20 +105,56 @@ datos <- data.frame(
   Masa_Cristalizada = masas_cristalizadas  
 )  
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Gráfico de la masa de sacarosa cristalizada en función de la evaporación de agua  
-p <- ggplot(datos, aes(x = Evaporacion, y = Masa_Cristalizada)) +  
-  geom_line(color = "blue", linewidth = 1) +  
-  geom_point(color = "blue", size = 3) +  
-  labs(title = "Masa de Sacarosa Cristalizada en Función de la Evaporación de Agua",  
-       x = "Evaporación de Agua (%)",  
-       y = "Masa de Sacarosa Cristalizada (kg)") +  
-  theme_minimal()
+p <- ggplot(datos, aes(x = Evaporacion, y = Masa_Cristalizada)) +
+  geom_line(color = "#5E4396", linewidth = 1.25) +
+  geom_point(shape = 21, fill = "#8E7CC3", color = "#1A1A1A", size = 3.2, stroke = 0.7) +
+  geom_point(data = data.frame(Evaporacion = porcentaje_evaporacion * 100,
+                               Masa_Cristalizada = masa_sacarosa_cristalizada_evaporacion),
+             shape = 21, fill = "#FF6B00", color = "#1A1A1A", size = 4.2, stroke = 0.9) +
+  annotate("text", x = porcentaje_evaporacion * 100 - 0.35,
+           y = masa_sacarosa_cristalizada_evaporacion + 14,
+           label = sprintf("8%% evap.: %.1f kg (%.1f%%)", masa_sacarosa_cristalizada_evaporacion, rendimiento_b),
+           color = "#E63946", fontface = "bold", hjust = 1, size = 3.4) +
+  scale_x_continuous(breaks = seq(0, 10, by = 2)) +
+  labs(
+    title = "Masa de Sacarosa Cristalizada en Función de la Evaporación",
+    subtitle = bquote("Solución 70% p/p a" ~ italic(T) == .(temperatura_cristalizacion) ~ "K | Solubilidad = 200 g / 100 g agua"),
+    x = "Evaporación de agua (%)",
+    y = "Masa de sacarosa cristalizada (kg)"
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_21_sacarosa.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_21_sacarosa.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Masa de Sacarosa Cristalizada en Función de la Evaporación de Agua

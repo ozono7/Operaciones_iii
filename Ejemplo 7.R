@@ -77,31 +77,70 @@ while (y_etapa < y_entrada && num_etapas < max_iteraciones) {
 etapas <- as.data.frame(do.call(rbind, lista_etapas))
 colnames(etapas) <- c("x", "y")
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
+datos_lineas <- data.frame(
+  x = c(x_valores, x_valores),
+  y = c(y_equilibrio, y_operacion),
+  Linea = factor(
+    rep(c("Línea de equilibrio", "Línea de operación"), each = length(x_valores)),
+    levels = c("Línea de operación", "Línea de equilibrio")
+  )
+)
+
 # ---------------------- Graficar el diagrama McCabe-Thiele ----------------------
 p <- ggplot() +
-  # Línea de equilibrio (azul, punteada).
-  geom_line(aes(x = x_valores, y = y_equilibrio), color = "blue", linewidth = 1, linetype = "dashed") +
+  # Líneas de equilibrio y operación
+  geom_line(data = datos_lineas, aes(x = x, y = y, color = Linea, linetype = Linea), linewidth = 1.2) +
   
-  # Línea de operación (roja, continua).
-  geom_line(aes(x = x_valores, y = y_operacion), color = "red", linewidth = 1) +
+  # Línea que conecta las etapas (escalera)
+  geom_path(data = etapas, aes(x = x, y = y), color = "#1A1A1A", linewidth = 0.65, linetype = "dotted") +
   
-  # Puntos de las etapas (negros).
-  geom_point(data = etapas, aes(x = x, y = y), color = "black", size = 3) +
+  # Puntos de las etapas
+  geom_point(data = etapas, aes(x = x, y = y), shape = 21, fill = "#FFB703", color = "#1A1A1A", size = 2.6, stroke = 0.6) +
   
-  # Línea que conecta las etapas (negra, punteada).
-  geom_path(data = etapas, aes(x = x, y = y), color = "black", linetype = "dotted") +
+  scale_color_manual(values = c("Línea de operación" = "#E63946", "Línea de equilibrio" = "#5E4396")) +
+  scale_linetype_manual(values = c("Línea de operación" = "solid", "Línea de equilibrio" = "dashed")) +
   
   # Estilos del gráfico.
-  labs(title = "Diagrama McCabe-Thiele para la Torre de Absorción",
-       x = "Fracción molar de A en líquido",
-       y = "Fracción molar de A en gas") +
-  theme_minimal()
+  labs(
+    title = "Diagrama McCabe-Thiele para la Torre de Absorción",
+    subtitle = bquote("Etapas teóricas:" ~ italic(N) == .(num_etapas) ~ "|" ~ italic(L) / italic(G) == .(flujo_liquido / flujo_gas) ~ "|" ~ italic(m) == .(pendiente_equilibrio)),
+    x = expression(bold("Fracción molar de A en líquido, ") * bolditalic(x)),
+    y = expression(bold("Fracción molar de A en gas, ") * bolditalic(y)),
+    color = NULL,
+    linetype = NULL
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_07_mccabe_thiele.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_07_mccabe_thiele.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

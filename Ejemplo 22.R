@@ -88,21 +88,53 @@ datos <- data.frame(
   Intensidad_B = intensidad_B  
 )  
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Gráfico de los picos cromatográficos  
-p <- ggplot(datos, aes(x = Tiempo)) +  
-  geom_line(aes(y = Intensidad_A, color = "Proteína A"), linewidth = 1) +  
-  geom_line(aes(y = Intensidad_B, color = "Proteína B"), linewidth = 1) +  
-  labs(title = "Picos Cromatográficos de las Proteínas A y B",  
-       x = "Tiempo (min)",  
-       y = "Intensidad",  
-       color = "Proteína") +  
-  theme_minimal()
+p <- ggplot(datos, aes(x = Tiempo)) +
+  geom_area(aes(y = Intensidad_A), fill = "#8E7CC3", alpha = 0.25) +
+  geom_area(aes(y = Intensidad_B), fill = "#FF1493", alpha = 0.22) +
+  geom_line(aes(y = Intensidad_A, color = "Proteína A"), linewidth = 1.3) +
+  geom_line(aes(y = Intensidad_B, color = "Proteína B"), linewidth = 1.3) +
+  scale_color_manual(values = c("Proteína A" = "#5E4396", "Proteína B" = "#FF1493")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(
+    title = "Picos Cromatográficos de las Proteínas A y B",
+    subtitle = bquote("Intercambio iónico |" ~ italic(t)[R*","*A] == .(t_R_A) ~ "min," ~ italic(t)[R*","*B] == .(t_R_B) ~ "min |" ~ italic(R) == .(sprintf("%.2f", R))),
+    x = expression(bold("Tiempo de elución, ") * bolditalic(t) * bold(" (min)")),
+    y = "Intensidad relativa",
+    color = NULL
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_22_cromatografia.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_22_cromatografia.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Picos Cromatográficos de las Proteínas A y B

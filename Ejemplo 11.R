@@ -82,21 +82,36 @@ datos <- data.frame(
 )  
 
 # Diagrama ternario  
-p <- ggtern(data = datos, aes(x = Agua, y = PEG, z = Proteinas)) +  
-  geom_point(aes(color = Fase), size = 4) +  
-  labs(title = "Diagrama Ternario: Extracción de Proteínas usando ABS",  
-       x = "Agua",  
-       y = "PEG",  
-       z = "Proteínas",  
-       color = "Fase") +  
-  theme_rgbw() +  
-  theme(legend.position = "right")
+p <- ggtern(data = datos, aes(x = Agua, y = PEG, z = Proteinas)) +
+  geom_point(aes(fill = Fase), shape = 21, color = "#1A1A1A", size = 4.5, stroke = 0.9) +
+  scale_fill_manual(values = c("Fase Rica en Fosfato" = "#8E7CC3", "Fase Rica en PEG" = "#90EE90")) +
+  labs(
+    title = "Diagrama Ternario: Extracción de Proteínas usando ABS",
+    subtitle = bquote("Sistema acuoso bifásico (ABS) |" ~ italic(K) == .(K) ~ "| Eficiencia =" ~ .(sprintf("%.1f", eficiencia)) * "%"),
+    x = "Agua",
+    y = "PEG",
+    z = "Proteínas",
+    fill = NULL
+  ) +
+  theme_bw(base_size = 12) +
+  theme(
+    plot.background     = element_rect(fill = "white", color = NA),
+    panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor    = element_blank(),
+    plot.title          = element_text(color = "#1A1A1A", face = "bold", size = 13.5, hjust = 0.5),
+    plot.subtitle       = element_text(color = "#4A4A4A", size = 10.5, hjust = 0.5),
+    plot.title.position = "plot",
+    legend.position     = "top",
+    legend.background   = element_rect(fill = "white", color = NA),
+    legend.key          = element_rect(fill = "white", color = NA),
+    legend.text         = element_text(color = "#1A1A1A", size = 10)
+  )
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_11_ternario_abs.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_11_ternario_abs.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

@@ -28,23 +28,55 @@ datos <- data.frame(
   Distancia = distancia_migrada  
 )  
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
+r2_cal <- summary(lm(log10(Peso_Molecular) ~ Distancia, data = datos))$r.squared
+
 # 1. Gráfica de calibración (log(Peso Molecular) vs. Distancia Migrada)  
-p <- ggplot(datos, aes(x = Distancia, y = log10(Peso_Molecular))) +  
-  geom_point(size = 3, color = "blue") +
-  geom_smooth(method = "lm", se = FALSE, color = "blue") +  
-  labs(  
-    title = "Gráfica de Calibración para Electroforesis SDS-PAGE",  
-    subtitle = "Logaritmo del Peso Molecular vs. Distancia Migrada",  
-    x = "Distancia Migrada (cm)",  
-    y = "Log10(Peso Molecular)"  
-  ) +  
-  theme_minimal()
+p <- ggplot(datos, aes(x = Distancia, y = log10(Peso_Molecular))) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#FF1493", linewidth = 1.2) +
+  geom_point(shape = 21, size = 3.8, fill = "#8E7CC3", color = "#1A1A1A", stroke = 0.85) +
+  geom_text(aes(label = paste0(Proteina, " (", Peso_Molecular, " kDa)")),
+            nudge_x = 0.14, nudge_y = 0.025, hjust = 0,
+            color = "#1A1A1A", fontface = "bold", size = 3.3) +
+  scale_x_continuous(limits = c(2.2, 7.5)) +
+  scale_y_continuous(expand = expansion(mult = c(0.14, 0.14))) +
+  labs(
+    title = "Gráfica de Calibración para Electroforesis SDS-PAGE",
+    subtitle = bquote("Ajuste lineal de" ~ log[10] * "(Peso molecular) frente a distancia migrada (" * italic(R)^2 == .(sprintf("%.4f", r2_cal)) * ")"),
+    x = "Distancia migrada (cm)",
+    y = expression(bold(log[10]) * bold("(Peso molecular, kDa)"))
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_24_sds_page.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_24_sds_page.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

@@ -80,38 +80,72 @@ df_hr <- expand.grid(Tdb = Tdb_seq, HR = HR_values)  # Dataframe para almacenar 
 df_hr$W <- mapply(function(T, HR) GetHumRatioFromRelHum(T, HR, P_atm), df_hr$Tdb, df_hr$HR) * 1000  # Humedad absoluta en g/kg
 df_saturacion <- subset(df_hr, HR == 1)  # Curva de saturación (HR = 100%)
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "right",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
+paleta_hr <- colorRampPalette(c("#C5B4E3", "#8E7CC3", "#5E4396", "#FF6B00", "#E63946"))(length(HR_values))
+
 # Crear gráfico
 p <- ggplot() +
   # Líneas de humedad relativa
-  geom_line(data = df_hr, aes(x = Tdb, y = W, group = HR, color = factor(HR * 100)), linewidth = 0.8) +
+  geom_line(data = df_hr, aes(x = Tdb, y = W, group = HR, color = factor(HR * 100)), linewidth = 0.75) +
   
   # Curva de saturación
-  geom_line(data = df_saturacion, aes(x = Tdb, y = W), color = "blue", linewidth = 1.5) +
+  geom_line(data = df_saturacion, aes(x = Tdb, y = W), color = "#5E4396", linewidth = 1.4) +
   
   # Proceso de humidificación
-  geom_segment(aes(x = Tdb1, y = W1_g, xend = Tdb2, yend = W2_g), arrow = arrow(length = unit(0.3, "cm")), color = "black", linewidth = 1) +
+  geom_segment(aes(x = Tdb1, y = W1_g, xend = Tdb2, yend = W2_g),
+               arrow = arrow(length = unit(0.28, "cm"), type = "closed"),
+               color = "#1A1A1A", linewidth = 1.05) +
   
   # Puntos inicial y final
-  geom_point(aes(x = Tdb1, y = W1_g), color = "blue", size = 4) +
-  geom_point(aes(x = Tdb2, y = W2_g), color = "red", size = 4) +
+  geom_point(aes(x = Tdb1, y = W1_g), shape = 21, fill = "#8E7CC3", color = "#1A1A1A", size = 4, stroke = 0.8) +
+  geom_point(aes(x = Tdb2, y = W2_g), shape = 21, fill = "#E63946", color = "#1A1A1A", size = 4, stroke = 0.8) +
   
   # Etiquetas
-  geom_text(aes(x = Tdb1, y = W1_g, label = "Inicio"), vjust = -1, color = "blue", size = 5) +
-  geom_text(aes(x = Tdb2, y = W2_g, label = "Final"), vjust = -1, color = "red", size = 5) +
+  geom_text(aes(x = Tdb1, y = W1_g, label = "Inicio"), vjust = 1.8, hjust = 0.7,
+            color = "#5E4396", fontface = "bold", size = 3.8) +
+  geom_text(aes(x = Tdb2, y = W2_g, label = "Final"), vjust = -1.2, hjust = 0.3,
+            color = "#E63946", fontface = "bold", size = 3.8) +
   
-  # Estilos del gráfico
-  labs(title = "Proceso de Humidificación en el Diagrama Psicrométrico",
-       x = "Temperatura de Bulbo Seco (°C)",
-       y = "Humedad Absoluta (g de vapor/kg aire seco)",
-       color = "Humedad Relativa (%)") +
-  theme_minimal() +
-  theme(legend.position = "right")
+  # Paleta y estilos del gráfico
+  scale_color_manual(values = paleta_hr) +
+  labs(
+    title = "Proceso de Humidificación en el Diagrama Psicrométrico",
+    subtitle = bquote("De" ~ .(Tdb1) * degree * "C (30% HR) a" ~ .(Tdb2) * degree * "C (60% HR) |" ~ italic(P)[atm] == "101.3 kPa"),
+    x = expression(bold("Temperatura de bulbo seco, ") * bolditalic(T)[bold("bs")] * bold(" (" * degree * "C)")),
+    y = expression(bold("Humedad absoluta, ") * bolditalic(W) * bold(" (g vapor / kg aire seco)")),
+    color = "HR (%)"
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_06_carta_psicrometrica.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_06_carta_psicrometrica.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Proceso de Humidificación en el Diagrama Psicrométrico

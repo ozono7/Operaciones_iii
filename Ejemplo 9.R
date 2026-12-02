@@ -50,20 +50,51 @@ datos <- data.frame(
   Concentracion = c(C_acuoso_final, C_organico_final)  
 )  
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "none",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Gráfico de barras  
-p <- ggplot(datos, aes(x = Fase, y = Concentracion, fill = Fase)) +  
-  geom_bar(stat = "identity", color = "black") +  
-  labs(title = "Concentración de Yodo después de la Extracción",  
-       x = "Fase",  
-       y = "Concentración (g/L)",  
-       fill = "Fase") +  
-  theme_minimal()
+p <- ggplot(datos, aes(x = Fase, y = Concentracion, fill = Fase)) +
+  geom_col(color = "#1A1A1A", width = 0.52, linewidth = 0.6) +
+  geom_text(aes(label = sprintf("%.4f g/L", Concentracion)), vjust = -0.45,
+            color = "#1A1A1A", fontface = "bold", size = 3.6) +
+  scale_fill_manual(values = c("Acuosa" = "#8E7CC3", "Orgánica" = "#FF1493")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.14))) +
+  labs(
+    title = "Concentración de Yodo después de la Extracción",
+    subtitle = bquote("Extracción con" ~ CCl[4] ~ "|" ~ italic(C)[0] == .(concentracion_inicial) ~ "g/L |" ~ italic(K) == .(K) ~ "| Eficiencia =" ~ .(sprintf("%.2f", eficiencia)) * "%"),
+    x = "Fase",
+    y = expression(bold("Concentración, ") * bolditalic(C) * bold(" (g/L)"))
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_09_yodo.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_09_yodo.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

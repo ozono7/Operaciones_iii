@@ -66,22 +66,55 @@ datos <- data.frame(
   Desorcion = ifelse(tiempo > 60, desorcion, NA)  # Desorción ocurre después de 60 minutos  
 )  
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Gráfico de adsorción y desorción  
-p <- ggplot(datos, aes(x = Tiempo)) +  
-  geom_line(aes(y = Adsorcion, color = "Adsorción"), linewidth = 1) +  
-  geom_line(aes(y = Desorcion, color = "Desorción"), linewidth = 1) +  
-  labs(title = "Adsorción y Desorción de Plomo en Carbón Activado",  
-       x = "Tiempo (minutos)",  
-       y = "Cantidad de Plomo (mg)",  
-       color = "Proceso") +  
-  theme_minimal() +  
-  theme(legend.position = "right")
+p <- ggplot(datos, aes(x = Tiempo)) +
+  geom_vline(xintercept = 60, linetype = "dashed", color = "#BDBDBD", linewidth = 0.8) +
+  geom_line(aes(y = Adsorcion, color = "Adsorción"), linewidth = 1.3, na.rm = TRUE) +
+  geom_point(aes(y = Adsorcion), shape = 21, fill = "#8E7CC3", color = "#1A1A1A",
+             size = 3, stroke = 0.7, na.rm = TRUE) +
+  geom_line(aes(y = Desorcion, color = "Desorción"), linewidth = 1.3, na.rm = TRUE) +
+  geom_point(aes(y = Desorcion), shape = 21, fill = "#E63946", color = "#1A1A1A",
+             size = 3, stroke = 0.7, na.rm = TRUE) +
+  scale_color_manual(values = c("Adsorción" = "#5E4396", "Desorción" = "#E63946")) +
+  labs(
+    title = "Adsorción y Desorción de Plomo en Carbón Activado",
+    subtitle = bquote("Isoterma de Langmuir (" * italic(q)[max] == .(qmax) ~ "mg/g," ~ italic(K) == .(K) ~ "L/mg," ~ italic(C)[e] == .(sprintf("%.2f", Ce)) ~ "mg/L)"),
+    x = expression(bold("Tiempo, ") * bolditalic(t) * bold(" (min)")),
+    y = "Cantidad de plomo (mg)",
+    color = NULL
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_13_plomo.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_13_plomo.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

@@ -80,21 +80,36 @@ datos <- data.frame(
 )  
 
 # Diagrama ternario  
-p <- ggtern(data = datos, aes(x = Agua, y = Benceno, z = Acido_benzoico)) +  
-  geom_point(aes(color = Fase), size = 4) +  
-  labs(title = "Diagrama Ternario: Extracción de Ácido Benzoico",  
-       x = "Agua",  
-       y = "Benceno",  
-       z = "Ácido benzoico",  
-       color = "Fase") +  
-  theme_rgbw() +  
-  theme(legend.position = "right")
+p <- ggtern(data = datos, aes(x = Agua, y = Benceno, z = Acido_benzoico)) +
+  geom_point(aes(fill = Fase), shape = 21, color = "#1A1A1A", size = 4.5, stroke = 0.9) +
+  scale_fill_manual(values = c("Fase Acuosa" = "#8E7CC3", "Fase Orgánica" = "#E63946")) +
+  labs(
+    title = "Diagrama Ternario: Extracción de Ácido Benzoico",
+    subtitle = bquote("Sistema agua-benceno-ácido benzoico |" ~ italic(K) == .(K) ~ "| Eficiencia =" ~ .(sprintf("%.1f", eficiencia)) * "%"),
+    x = "Agua",
+    y = "Benceno",
+    z = "Ácido benzoico",
+    fill = NULL
+  ) +
+  theme_bw(base_size = 12) +
+  theme(
+    plot.background     = element_rect(fill = "white", color = NA),
+    panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor    = element_blank(),
+    plot.title          = element_text(color = "#1A1A1A", face = "bold", size = 13.5, hjust = 0.5),
+    plot.subtitle       = element_text(color = "#4A4A4A", size = 10.5, hjust = 0.5),
+    plot.title.position = "plot",
+    legend.position     = "top",
+    legend.background   = element_rect(fill = "white", color = NA),
+    legend.key          = element_rect(fill = "white", color = NA),
+    legend.text         = element_text(color = "#1A1A1A", size = 10)
+  )
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_10_ternario_benzoico.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_10_ternario_benzoico.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

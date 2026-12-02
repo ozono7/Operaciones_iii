@@ -62,22 +62,55 @@ datos <- data.frame(
   Cantidad_Concentrada = cantidad_concentrada_curva  
 )  
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Gráfico de extracción y concentración  
-p <- ggplot(datos, aes(x = Tiempo)) +  
-  geom_line(aes(y = Extraccion, color = "Extracción"), linewidth = 1) +  
-  geom_line(aes(y = Cantidad_Concentrada, color = "Extracto concentrado"), linewidth = 1) +  
-  labs(title = "Extracción y Concentración de Antioxidantes",  
-       x = "Tiempo (minutos)",  
-       y = "Cantidad de Antioxidantes (g)",  
-       color = "Proceso") +  
-  theme_minimal() +  
-  theme(legend.position = "right")
+p <- ggplot(datos, aes(x = Tiempo)) +
+  geom_vline(xintercept = tiempo_extraccion, linetype = "dashed", color = "#BDBDBD", linewidth = 0.8) +
+  geom_line(aes(y = Extraccion, color = "Extracción"), linewidth = 1.3, na.rm = TRUE) +
+  geom_point(aes(y = Extraccion), shape = 21, fill = "#8E7CC3", color = "#1A1A1A",
+             size = 3, stroke = 0.7, na.rm = TRUE) +
+  geom_line(aes(y = Cantidad_Concentrada, color = "Extracto concentrado"), linewidth = 1.3, na.rm = TRUE) +
+  geom_point(aes(y = Cantidad_Concentrada), shape = 21, fill = "#FF6B00", color = "#1A1A1A",
+             size = 3, stroke = 0.7, na.rm = TRUE) +
+  scale_color_manual(values = c("Extracción" = "#5E4396", "Extracto concentrado" = "#FF6B00")) +
+  labs(
+    title = "Extracción y Concentración de Antioxidantes",
+    subtitle = bquote("Cáscaras de cítricos | Eficiencia =" ~ .(eficiencia_extraccion * 100) * "% | Extraídos =" ~ .(sprintf("%.2f", antioxidantes_extraidos)) ~ "g | Factor =" ~ .(factor_concentracion) * "x"),
+    x = expression(bold("Tiempo, ") * bolditalic(t) * bold(" (min)")),
+    y = "Cantidad de antioxidantes (g)",
+    color = NULL
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_14_antioxidantes.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_14_antioxidantes.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

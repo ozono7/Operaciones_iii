@@ -28,23 +28,55 @@ datos <- data.frame(
   Distancia = distancias  
 )  
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
+r2_cal <- summary(lm(log10(Tamano) ~ Distancia, data = datos))$r.squared
+
 # 1. Gráfica de calibración (log(Tamaño) vs. Distancia Migrada)  
-p <- ggplot(datos, aes(x = Distancia, y = log10(Tamano))) +  
-  geom_point(size = 3, color = "red") +
-  geom_smooth(method = "lm", se = FALSE, color = "red") +  
-  labs(  
-    title = "Gráfica de Calibración para Electroforesis de ADN",  
-    subtitle = "Logaritmo del Tamaño del Fragmento vs. Distancia Migrada",  
-    x = "Distancia Migrada (cm)",  
-    y = "Log10(Tamaño en pb)"  
-  ) +  
-  theme_minimal()
+p <- ggplot(datos, aes(x = Distancia, y = log10(Tamano))) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#E63946", linewidth = 1.2) +
+  geom_point(shape = 21, size = 3.8, fill = "#FF6B00", color = "#1A1A1A", stroke = 0.85) +
+  geom_text(aes(label = paste0(Fragmento, " (", Tamano, " pb)")),
+            nudge_x = 0.12, nudge_y = 0.03, hjust = 0,
+            color = "#1A1A1A", fontface = "bold", size = 3.3) +
+  scale_x_continuous(limits = c(1.2, 5.75)) +
+  scale_y_continuous(expand = expansion(mult = c(0.14, 0.14))) +
+  labs(
+    title = "Gráfica de Calibración para Electroforesis de ADN",
+    subtitle = bquote("Gel de agarosa - ajuste lineal (" * italic(R)^2 == .(sprintf("%.4f", r2_cal)) * ")"),
+    x = "Distancia migrada (cm)",
+    y = expression(bold(log[10]) * bold("(Tamaño del fragmento, pb)"))
+  ) +
+  tema_publicacion()
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_25_adn.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_25_adn.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------

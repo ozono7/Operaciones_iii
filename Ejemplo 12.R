@@ -114,22 +114,40 @@ datos <- data.frame(
 )  
 
 # Diagrama ternario  
-p <- ggtern(data = datos, aes(x = Agua, y = Etanol, z = Antioxidantes)) +  
-  geom_point(aes(color = Fase, shape = as.factor(Etapa)), size = 4) +  
-  labs(title = "Diagrama Ternario: Extracción de Antioxidantes",  
-       x = "Agua",  
-       y = "Etanol",  
-       z = "Antioxidantes",  
-       color = "Fase",  
-       shape = "Etapa") +  
-  theme_rgbw() +  
-  theme(legend.position = "right")
+p <- ggtern(data = datos, aes(x = Agua, y = Etanol, z = Antioxidantes)) +
+  geom_point(aes(fill = Fase, shape = as.factor(Etapa)), color = "#1A1A1A", size = 4.5, stroke = 0.9) +
+  scale_fill_manual(values = c("Fase Rica en Agua" = "#8E7CC3", "Fase Rica en Etanol" = "#FF6B00")) +
+  scale_shape_manual(values = c("1" = 21, "2" = 24)) +
+  guides(fill = guide_legend(override.aes = list(shape = 21))) +
+  labs(
+    title = "Diagrama Ternario: Extracción de Antioxidantes",
+    subtitle = bquote("Corriente cruzada (" * .(etapas) ~ "etapas) |" ~ italic(K) == .(K) ~ "| Eficiencia global =" ~ .(sprintf("%.1f", eficiencia_global)) * "%"),
+    x = "Agua",
+    y = "Etanol",
+    z = "Antioxidantes",
+    fill = "Fase",
+    shape = "Etapa"
+  ) +
+  theme_bw(base_size = 12) +
+  theme(
+    plot.background     = element_rect(fill = "white", color = NA),
+    panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+    panel.grid.minor    = element_blank(),
+    plot.title          = element_text(color = "#1A1A1A", face = "bold", size = 13.5, hjust = 0.5),
+    plot.subtitle       = element_text(color = "#4A4A4A", size = 10.5, hjust = 0.5),
+    plot.title.position = "plot",
+    legend.position     = "top",
+    legend.background   = element_rect(fill = "white", color = NA),
+    legend.key          = element_rect(fill = "white", color = NA),
+    legend.title        = element_text(color = "#1A1A1A", face = "bold", size = 10),
+    legend.text         = element_text(color = "#1A1A1A", size = 9.5)
+  )
 
 # Mostrar gráfico
 print(p)
 
 # Guardar el gráfico
-ggsave("ejemplo_12_ternario_antioxidantes.png", plot = p, width = 8, height = 6, dpi = 300)
+ggsave("ejemplo_12_ternario_antioxidantes.png", plot = p, width = 8, height = 6, dpi = 300, bg = "white")
 
 
 # --------------------------------------------------------------------------
